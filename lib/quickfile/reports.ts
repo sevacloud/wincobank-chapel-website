@@ -18,6 +18,7 @@
 import 'server-only';
 import { qfGet, qfGetAll } from './client';
 import { financialYear, type FinancialYear } from './financial-year';
+import { quickFileRepository } from '@/lib/repositories/quickfile-repository';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -257,25 +258,8 @@ export async function getProjectTags(): Promise<string[]> {
 
 /** Sales invoices dated in the range, newest first; optionally only those with a project tag. */
 export async function getInvoices(from: string, to: string, tag?: string): Promise<DocumentRow[]> {
-  const rows = await qfGetAll<Record<string, unknown>>('invoices', {
-    tag_name: tag,
-    type: 'invoice',
-    date_from: from,
-    date_to: to,
-    order_column: 'issue_date',
-    order_direction: 'desc',
-  });
-  return rows.map((i) => ({
-    id: Number(i.id ?? 0),
-    number: String(i.invoice_number ?? ''),
-    date: day(i.issue_date),
-    party: String(i.client_company_name ?? i.client_contact_name ?? ''),
-    description: String(i.description ?? ''),
-    status: String(i.status ?? ''),
-    net: Number(i.net_total ?? 0),
-    gross: Number(i.gross_total ?? 0),
-    tags: Array.isArray(i.tags) ? i.tags.map(String) : [],
-  }));
+  // Invoice data access lives in the QuickFile repository.
+  return quickFileRepository.searchInvoices({ from, to, tag });
 }
 
 /** Purchases dated in the range, newest first; optionally only those with a project tag. */
