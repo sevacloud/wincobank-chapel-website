@@ -21,7 +21,7 @@ import { Card, ErrorBox, PageHeading, RagBadge, WarningList, errorMessage, ragSt
 import { numClass, tableClass, tdClass, thClass } from '../components/styles';
 import AccountCards from '../components/AccountCards';
 import InfoTip from '../components/InfoTip';
-import RestrictedFundsPanel from '../components/RestrictedFundsPanel';
+import RestrictedFundsAlert from '../components/RestrictedFundsAlert';
 import { getRestrictedFunds } from '@/lib/quickfile/restricted-funds-service';
 import { RESTRICTED_TOOLTIP, type RestrictedFundsResult } from '@/lib/quickfile/restricted-funds';
 
@@ -79,7 +79,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Sea
         ]}
       />
 
-      {restricted && <RestrictedFundsPanel result={restricted} balanceLabel={balanceLabel} />}
+      {restricted && <RestrictedFundsAlert result={restricted} />}
 
       <AccountCards
         accounts={rows.map((r) => ({

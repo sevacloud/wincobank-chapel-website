@@ -4,6 +4,8 @@
  *
  * Shared navigation component used across all pages.
  * Mobile-responsive with a hamburger menu.
+ * Hidden on trustee portal pages, which have their own header
+ * (app/trustees/components/PortalHeader.tsx). The login page keeps it.
  */
 
 'use client';
@@ -28,6 +30,10 @@ const NAV_LINKS = [
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
+
+  // Trustee portal pages render PortalHeader instead.
+  const inPortal = pathname.startsWith('/trustees') && !pathname.startsWith('/trustees/login');
+  if (inPortal) return null;
 
   return (
     <header className="bg-white border-b border-gray-200 sticky top-0 z-40">
