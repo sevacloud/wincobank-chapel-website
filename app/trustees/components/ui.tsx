@@ -116,10 +116,12 @@ export function Stat({ label, value }: { label: string; value: React.ReactNode }
 }
 
 /** Plain GET form — works without JavaScript and keeps the range in the URL. */
-export function DateRangeForm({ period }: { period: Period }) {
+/** `keep` = extra query values to carry over on submit (e.g. the invoice filter). */
+export function DateRangeForm({ period, keep = {} }: { period: Period; keep?: Record<string, string> }) {
   return (
     <form method="get" className="flex flex-wrap items-end gap-3 mb-6" aria-label="Date range">
       <input type="hidden" name="fy" value={period.fy.label} />
+      {Object.entries(keep).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
       <div>
         <label htmlFor="from" className="block text-xs text-gray-600 mb-1">From</label>
         <input id="from" name="from" type="date" defaultValue={period.from} required className={inputClass} />

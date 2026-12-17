@@ -1,5 +1,10 @@
 'use client';
 
+/**
+ * Trustee portal menu (sidebar on desktop, burger menu on smaller screens)
+ * © Liamarjit Bhogal (© Seva Cloud 2026)
+ */
+
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 
@@ -20,12 +25,18 @@ const RECORDS = [
 
 type NavItem = { href: string; label: string; prefix?: boolean };
 
+/**
+ * One menu section: a heading, then a bordered list with a line between
+ * items, so each option reads as its own row. Rows are full width with
+ * 44px+ tap targets and a › chevron. The current page is dark green with
+ * white text (AAA) plus a "Current page" marker, so it doesn't rely on colour.
+ */
 function NavGroup({ title, items, query }: { title: string; items: NavItem[]; query: string }) {
   const pathname = usePathname();
   return (
     <div className="mb-5">
-      <p className="text-xs uppercase tracking-wide text-gray-500 mb-2">{title}</p>
-      <ul className="flex flex-wrap gap-1 lg:flex-col">
+      <h2 className="text-sm font-semibold text-gray-900 mb-2">{title}</h2>
+      <ul className="overflow-hidden rounded-lg border border-gray-300 bg-white divide-y divide-gray-300">
         {items.map((item) => {
           const active = pathname === item.href || (item.prefix && pathname.startsWith(`${item.href}/`));
           return (
@@ -33,11 +44,14 @@ function NavGroup({ title, items, query }: { title: string; items: NavItem[]; qu
               <Link
                 href={item.href + query}
                 aria-current={active ? 'page' : undefined}
-                className={`block rounded-md px-3 py-1.5 text-sm transition-colors ${
-                  active ? 'bg-chapel-400 text-white' : 'text-gray-700 hover:bg-gray-200'
+                className={`flex min-h-11 items-center justify-between gap-2 px-4 py-2.5 text-[15px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-chapel-500 ${
+                  active ? 'bg-chapel-700 font-semibold text-white' : 'text-gray-900 hover:bg-gray-100'
                 }`}
               >
-                {item.label}
+                <span>{item.label}</span>
+                {active
+                  ? <span className="text-xs font-normal">Current page</span>
+                  : <span aria-hidden="true" className="text-lg leading-none text-gray-600">›</span>}
               </Link>
             </li>
           );

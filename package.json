@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "check:whats-on": "node --experimental-strip-types --no-warnings scripts/check-whats-on.ts"
+    "check:whats-on": "node --experimental-strip-types --no-warnings scripts/check-whats-on.ts",
+    "test": "node --experimental-strip-types --no-warnings --test \"lib/**/*.test.ts\""
   },
   "dependencies": {
     "@supabase/ssr": "^0.10.3",
