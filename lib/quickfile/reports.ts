@@ -214,8 +214,10 @@ export interface AccountOverview {
   closing: number | null;
 }
 
-export async function getDashboard(fy: FinancialYear, isCurrent: boolean): Promise<AccountOverview[]> {
-  const accounts = await getBankAccounts();
+/** `onlyBankIds`: load just these accounts (the trustee's Overview choice). */
+export async function getDashboard(fy: FinancialYear, isCurrent: boolean, onlyBankIds?: number[]): Promise<AccountOverview[]> {
+  const all = await getBankAccounts();
+  const accounts = onlyBankIds ? all.filter((a) => onlyBankIds.includes(a.bankId)) : all;
   const closingFromBs = isCurrent ? null : await getBalanceSheet(fy.to).catch(() => null);
 
   return Promise.all(accounts.map(async (account): Promise<AccountOverview> => {

@@ -20,6 +20,7 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { createServerClient } from '@supabase/ssr';
 import { displayName, isTrusteeUser } from './admin';
+import { OVERVIEW_ACCOUNTS_KEY, parseSavedIds } from '@/lib/quickfile/account-visibility';
 
 export interface Trustee {
   id: string;
@@ -27,6 +28,8 @@ export interface Trustee {
   name: string;
   /** Signed in with a temporary password that hasn't been replaced yet */
   mustChangePassword: boolean;
+  /** Bank IDs this trustee chose to show on the Overview; null = defaults. */
+  overviewBankIds: number[] | null;
 }
 
 export const TRUSTEE_LOGIN_PATH = '/trustees/login';
@@ -66,6 +69,9 @@ export const getTrustee = cache(async (): Promise<Trustee | null> => {
     email: user.email,
     name: displayName(user),
     mustChangePassword: user.app_metadata.must_change_password === true,
+    // user_metadata is the user's own (self-editable) data: fine for display
+    // preferences, never used for access decisions.
+    overviewBankIds: parseSavedIds(user.user_metadata?.[OVERVIEW_ACCOUNTS_KEY]),
   };
 });
 
