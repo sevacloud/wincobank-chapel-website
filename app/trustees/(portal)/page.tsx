@@ -12,10 +12,17 @@
  * "Restricted" in QuickFile (see lib/quickfile/restricted-funds.ts), and
  * what is left that is free to spend. If that can't be worked out the
  * page still loads, with a warning.
+ *
+ * Accounts shown: each trustee's choice from /trustees/settings, or the
+ * default accounts (lib/quickfile/account-visibility.ts). Restricted money
+ * is always worked out across every account, so money in a hidden account
+ * is still mentioned rather than silently dropped.
  */
 
 import { requireTrustee } from '@/lib/trustees/auth';
-import { getDashboard, type AccountOverview } from '@/lib/quickfile/reports';
+import Link from 'next/link';
+import { getBankAccounts, getDashboard, type AccountOverview, type BankAccount } from '@/lib/quickfile/reports';
+import { visibleAccountIds } from '@/lib/quickfile/account-visibility';
 import { formatGBP, formatGBPAccounting } from '@/lib/quickfile/format';
 import { Card, ErrorBox, PageHeading, RagBadge, WarningList, errorMessage, ragStatus, resolvePeriod, type SearchParams } from '../components/ui';
 import { numClass, tableClass, tdClass, thClass } from '../components/styles';
@@ -23,33 +30,41 @@ import AccountCards from '../components/AccountCards';
 import InfoTip from '../components/InfoTip';
 import RestrictedFundsAlert from '../components/RestrictedFundsAlert';
 import { getRestrictedFunds } from '@/lib/quickfile/restricted-funds-service';
-import { RESTRICTED_TOOLTIP, type RestrictedFundsResult } from '@/lib/quickfile/restricted-funds';
+import { RESTRICTED_TOOLTIP, forShownAccounts, type RestrictedFundsResult } from '@/lib/quickfile/restricted-funds';
 
 export const metadata = { title: 'Overview' };
 
 const NET_LABELS = { green: 'On budget', amber: 'Near limit', red: 'Over limit' } as const;
 
 export default async function OverviewPage({ searchParams }: { searchParams: SearchParams }) {
-  await requireTrustee();
+  const trustee = await requireTrustee();
   const period = await resolvePeriod(searchParams);
   const { fy, isCurrentFY } = period;
 
+  let allAccounts: BankAccount[];
   let rows: AccountOverview[];
+  let shownIds: number[];
   try {
-    rows = await getDashboard(fy, isCurrentFY);
+    allAccounts = await getBankAccounts();
+    shownIds = visibleAccountIds(allAccounts, trustee.overviewBankIds);
+    rows = await getDashboard(fy, isCurrentFY, shownIds);
   } catch (e) {
     return (<><PageHeading title="Overview" period={period} /><ErrorBox message={errorMessage(e)} /></>);
   }
 
   // Restricted vs free-to-spend, measured at the same moment as the balance:
   // today for the current year, the year end for past years.
-  let restricted: RestrictedFundsResult | null = null;
+  // Hidden accounts go in with no balance: their restricted money is still
+  // traced (so it isn't reported as "unmatched"), then left out of the view.
+  let restricted: (RestrictedFundsResult & { hiddenRestricted: number }) | null = null;
   let restrictedError: string | null = null;
   try {
-    restricted = await getRestrictedFunds(
-      rows.map((r) => ({ bankId: r.account.bankId, nominalCode: r.account.nominalCode, name: r.account.name, balance: r.error ? null : r.closing })),
+    const shownBalances = new Map(rows.map((r) => [r.account.bankId, r.error ? null : r.closing]));
+    const full = await getRestrictedFunds(
+      allAccounts.map((a) => ({ bankId: a.bankId, nominalCode: a.nominalCode, name: a.name, balance: shownBalances.get(a.bankId) ?? null })),
       isCurrentFY ? undefined : fy.to,
     );
+    restricted = forShownAccounts(full, shownIds);
   } catch (e) {
     restrictedError = errorMessage(e);
   }
@@ -80,6 +95,16 @@ export default async function OverviewPage({ searchParams }: { searchParams: Sea
       />
 
       {restricted && <RestrictedFundsAlert result={restricted} />}
+
+      <p className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-800">
+        <span>Showing {rows.length} of {allAccounts.length} account{allAccounts.length === 1 ? '' : 's'}.</span>
+        <Link href="/trustees/settings" className="font-medium text-chapel-700 underline hover:text-chapel-800">Show or hide accounts</Link>
+        {restricted && restricted.hiddenRestricted > 0 && (
+          <span className="rounded bg-amber-50 px-2 py-0.5 text-amber-950">
+            <span aria-hidden="true">⚠ </span>Hidden accounts hold {formatGBP(restricted.hiddenRestricted)} of restricted money.
+          </span>
+        )}
+      </p>
 
       <AccountCards
         accounts={rows.map((r) => ({

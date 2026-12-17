@@ -71,6 +71,7 @@ export default function PortalNav() {
       <NavGroup
         title="Admin"
         items={[
+          { href: '/trustees/settings', label: 'Settings' },
           { href: '/trustees/admin', label: 'Manage Trustees' },
           { href: '/trustees/account', label: 'Change Password' },
         ]}

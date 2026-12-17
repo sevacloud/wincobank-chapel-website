@@ -5,7 +5,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { calculateRestrictedFunds, type AccountInput, type ClientPaymentRecord } from './restricted-funds.ts';
+import { calculateRestrictedFunds, forShownAccounts, type AccountInput, type ClientPaymentRecord } from './restricted-funds.ts';
 
 const CURRENT: AccountInput = { bankId: 1, nominalCode: 1200, name: 'Current account', balance: 5000 };
 const SAVINGS: AccountInput = { bankId: 2, nominalCode: 1210, name: 'Savings', balance: 2000 };
@@ -83,4 +83,15 @@ test('an account whose balance failed to load keeps its restricted figure but no
   assert.equal(r.accounts[0].restricted, 100);
   assert.equal(r.accounts[0].freeToSpend, null);
   assert.deepEqual(r.totals, { balance: 2000, restricted: 100, freeToSpend: 2000 });
+});
+
+test('forShownAccounts keeps only the chosen accounts and reports hidden restricted money', () => {
+  const full = calculateRestrictedFunds([CURRENT, SAVINGS], [
+    pay(1, 1200, '2026-05-01', [[10, 100]]),
+    pay(2, 1210, '2026-05-01', [[11, 40.1]]),
+  ], RESTRICTED);
+  const shown = forShownAccounts(full, [CURRENT.bankId]);
+  assert.deepEqual(shown.accounts.map((a) => a.name), ['Current account']);
+  assert.deepEqual(shown.totals, { balance: 5000, restricted: 100, freeToSpend: 4900 });
+  assert.equal(shown.hiddenRestricted, 40.1);
 });

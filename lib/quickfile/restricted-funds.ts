@@ -138,3 +138,30 @@ export function calculateRestrictedFunds(
     unmatched: toPounds(unmatchedP),
   };
 }
+
+/**
+ * Narrows a result to the accounts a trustee has chosen to show, with totals
+ * for just those accounts. `hiddenRestricted` is the restricted money in the
+ * accounts left out, so the Overview can still mention it.
+ */
+export function forShownAccounts(
+  result: RestrictedFundsResult,
+  shownBankIds: readonly number[],
+): RestrictedFundsResult & { hiddenRestricted: number } {
+  const shown = new Set(shownBankIds);
+  const accounts = result.accounts.filter((a) => shown.has(a.bankId));
+  const hidden = result.accounts.filter((a) => !shown.has(a.bankId));
+  const known = accounts.filter((a) => a.balance !== null);
+  const sumP = (rows: AccountRestriction[], pick: (a: AccountRestriction) => number) =>
+    rows.reduce((s, a) => s + toPence(pick(a)), 0);
+  return {
+    accounts,
+    totals: {
+      balance: toPounds(sumP(known, (a) => a.balance ?? 0)),
+      restricted: toPounds(sumP(accounts, (a) => a.restricted)),
+      freeToSpend: toPounds(sumP(known, (a) => a.freeToSpend ?? 0)),
+    },
+    unmatched: result.unmatched,
+    hiddenRestricted: toPounds(sumP(hidden, (a) => a.restricted)),
+  };
+}
