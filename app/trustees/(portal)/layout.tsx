@@ -31,15 +31,16 @@ export default async function PortalLayout({ children }: { children: React.React
   // Same menu in both places; only one is shown at a time (lg breakpoint).
   const menu = (
     <>
-      <div className="mb-4">
-        <p className="text-xs uppercase tracking-wide text-gray-600">Signed in as</p>
-        <p className="text-sm font-medium text-gray-900 truncate" title={trustee.email}>{trustee.name}</p>
-      </div>
+      <p className="mb-5 text-sm text-gray-700 truncate" title={trustee.email}>
+        Signed in as <strong className="text-gray-900">{trustee.name}</strong>
+      </p>
       <Suspense>
         <PortalNav />
       </Suspense>
-      <form action={signOut} className="mt-6">
-        <button type="submit" className="text-sm text-gray-700 hover:text-gray-900 underline">Sign out</button>
+      <form action={signOut} className="mt-2">
+        <button type="submit" className="w-full min-h-11 rounded-lg border border-gray-400 bg-white px-4 py-2.5 text-left text-[15px] font-medium text-gray-900 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-chapel-500">
+          Sign out
+        </button>
       </form>
     </>
   );

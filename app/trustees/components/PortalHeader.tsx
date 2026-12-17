@@ -52,10 +52,10 @@ export default function PortalHeader({ children }: { children: React.ReactNode }
         id="portal-menu"
         hidden={!open}
         onClick={(e) => { if ((e.target as HTMLElement).closest('a')) setOpen(false); }}
-        className="lg:hidden border-t border-gray-100 px-4 py-4 max-h-[calc(100vh-4.5rem)] overflow-y-auto"
+        className="lg:hidden border-t border-gray-200 bg-gray-50 px-4 py-4 max-h-[calc(100vh-4.5rem)] overflow-y-auto"
       >
         {children}
-        <Link href="/" className="mt-4 inline-block text-sm text-gray-700 underline">View public website</Link>
+        <Link href="/" className="mt-4 mb-2 inline-block text-[15px] text-gray-900 underline">View public website</Link>
       </div>
     </header>
   );
